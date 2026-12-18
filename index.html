@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="monetag" content="b04ce725bd6e0f787c7f385baef5f002">
+<title>SLJ Mining</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<!-- Monetag SDK: Zone 12521693 (Rewarded Interstitial + In-App Interstitial) -->
+<script src="//libtl.com/sdk.js" data-zone="12521693" data-sdk="show_12521693"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,sans-serif}
+body{background:#070b24;color:#fff;min-height:100vh;overflow-x:hidden;padding:18px 16px 90px}
+.glow{position:fixed;border-radius:50%;filter:blur(70px);opacity:.55;z-index:0;animation:float 9s ease-in-out infinite}
+.g1{width:260px;height:260px;background:#7c3aed;top:-70px;left:-70px}
+.g2{width:240px;height:240px;background:#f97316;bottom:-60px;right:-60px;animation-delay:-4s}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(34px)}}
+.wrap{position:relative;z-index:1;max-width:480px;margin:0 auto}
+h1{text-align:center;font-size:26px;margin:6px 0 2px}
+.sub{text-align:center;color:#b9c2ff;font-size:13px;margin-bottom:18px}
+.card{background:linear-gradient(135deg,#7c3aed,#db2777 55%,#f97316);border-radius:24px;padding:24px 18px;text-align:center;box-shadow:0 18px 40px rgba(124,58,237,.45);position:relative;overflow:hidden;animation:rise .6s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+.coin{width:104px;height:104px;margin:0 auto 10px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff7cc,#fbbf24 45%,#b45309);display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:900;color:#7c2d12;border:5px solid #fde68a;box-shadow:0 0 38px rgba(251,191,36,.75);animation:bob 3s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-10px) rotate(3deg)}}
+.bal{font-size:34px;font-weight:900}
+.lbl{opacity:.9;font-size:13px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.stat{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:14px;text-align:center;backdrop-filter:blur(8px);animation:rise .6s ease both}
+.stat b{font-size:20px;display:block}
+.stat span{font-size:12px;color:#b9c2ff}
+.btn{width:100%;border:0;border-radius:16px;padding:16px;font-size:17px;font-weight:800;color:#fff;cursor:pointer;margin-top:12px;transition:transform .15s,opacity .15s}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.b-ad{background:linear-gradient(90deg,#f59e0b,#ef4444)}
+.b-mine{background:linear-gradient(90deg,#7c3aed,#2563eb)}
+.b-claim{background:linear-gradient(90deg,#059669,#10b981)}
+.minebox{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:18px;margin-top:14px;text-align:center}
+.counter{font-size:32px;font-weight:900;color:#fbbf24;font-variant-numeric:tabular-nums}
+.bar{height:12px;background:rgba(255,255,255,.15);border-radius:99px;overflow:hidden;margin:12px 0 6px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#f59e0b,#ef4444,#db2777);border-radius:99px;transition:width 1s linear}
+.small{font-size:12px;color:#b9c2ff}
+#toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,80px);background:#111827;border:1px solid rgba(255,255,255,.25);padding:13px 18px;border-radius:14px;font-size:14px;z-index:9;transition:transform .35s;max-width:92vw;text-align:center}
+#toast.show{transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="glow g1"></div><div class="glow g2"></div>
+<div class="wrap">
+  <h1>🪙 SLJ Mining</h1>
+  <p class="sub" id="hello">অ্যাড দেখুন • পয়েন্ট নিন • মাইনিং চালু করুন</p>
+
+  <div class="card">
+    <div class="coin">SLJ</div>
+    <div class="lbl">আমার ব্যালেন্স</div>
+    <div class="bal"><span id="balance">0.000000</span> SLJ</div>
+  </div>
+
+  <div class="grid">
+    <div class="stat"><b id="points">0</b><span>⭐ পয়েন্ট</span></div>
+    <div class="stat"><b id="ads">0/20</b><span>📺 আজকের অ্যাড</span></div>
+  </div>
+
+  <button class="btn b-ad" id="adBtn" onclick="watchAd()">📺 অ্যাড দেখুন (+<span id="ppa">10</span> পয়েন্ট)</button>
+  <button class="btn b-mine" id="mineBtn" onclick="activate()">⛏️ মাইনিং চালু করুন (<span id="pta">10</span> পয়েন্ট)</button>
+
+  <div class="minebox">
+    <div class="small">⛏️ মাইনিংয়ে জমেছে</div>
+    <div class="counter" id="counter">0.000000</div>
+    <div class="bar"><i id="barFill"></i></div>
+    <div class="small" id="mineInfo">মাইনিং বন্ধ আছে</div>
+    <button class="btn b-claim" id="claimBtn" onclick="claim()">💰 Claim করুন</button>
+  </div>
+  <p class="small" style="text-align:center;margin-top:14px">পয়েন্ট শুধু মাইনিং চালু করার জন্য — তোলা যাবে না।</p>
+</div>
+<div id="toast"></div>
+
+<script>
+/* ===== Monetag Zone 12521693 বসানো আছে =====
+   1) Rewarded Interstitial: ইউজার বাটন চাপলে show_12521693(),
+      অ্যাড শেষ হলেই সার্ভার পয়েন্ট দেয়।
+   2) In-App Interstitial: অ্যাপ খোলার পর নিজে নিজে আসে
+      (frequency 2, capping 0.1 ঘণ্টা, interval 30s, timeout 5s) —
+      এতে পয়েন্ট নেই, শুধু বাড়তি ইনকাম।                        */
+const MONETAG_ZONE_ID = "12521693";
+
+const tg = window.Telegram && window.Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand(); }
+const initData = tg ? tg.initData : "";
+let S = null, tickTimer = null;
+
+function toast(msg){
+  const t=document.getElementById('toast'); t.textContent=msg;
+  t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),3400);
+}
+async function api(path, method){
+  const r = await fetch(path,{method:method||'GET',
+    headers:{'X-Init-Data':initData,'Content-Type':'application/json'}});
+  const d = await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(d.error||'সমস্যা হয়েছে, আবার চেষ্টা করুন।');
+  return d;
+}
+function fmtTime(s){s=Math.max(s,0);const h=String(Math.floor(s/3600)).padStart(2,'0'),
+  m=String(Math.floor(s%3600/60)).padStart(2,'0'),x=String(s%60).padStart(2,'0');
+  return h+':'+m+':'+x;}
+function render(){
+  if(!S) return;
+  document.getElementById('balance').textContent=S.balance.toFixed(6);
+  document.getElementById('points').textContent=S.points;
+  document.getElementById('ads').textContent=S.ads_today+'/'+S.max_ads;
+  document.getElementById('ppa').textContent=S.points_per_ad;
+  document.getElementById('pta').textContent=S.points_to_activate;
+  if(S.name) document.getElementById('hello').textContent='স্বাগতম, '+S.name+' 👋';
+  const m=S.mining;
+  document.getElementById('counter').textContent=m.accrued.toFixed(6);
+  document.getElementById('barFill').style.width=(m.percent||0)+'%';
+  document.getElementById('mineInfo').textContent = m.active
+    ? 'মোট পাবেন '+m.total.toFixed(6)+' SLJ • বাকি '+fmtTime(m.remaining_sec)
+    : 'মাইনিং বন্ধ আছে — পয়েন্ট দিয়ে চালু করুন';
+  document.getElementById('mineBtn').disabled = m.active && m.remaining_sec>0;
+  document.getElementById('claimBtn').disabled = !(m.active && m.accrued>0);
+  clearInterval(tickTimer);
+  if(m.active && m.remaining_sec>0){
+    // লাইভ কাউন্টার: সার্ভারের হিসাব থেকে প্রতি সেকেন্ডে আস্তে আস্তে বাড়ে
+    const startAcc=m.accrued, startRem=m.remaining_sec, total=m.total, t0=Date.now();
+    tickTimer=setInterval(()=>{
+      const el=(Date.now()-t0)/1000, rem=Math.max(startRem-el,0);
+      const acc=Math.min(startAcc+(total-startAcc)*(startRem?el/startRem:1),total);
+      document.getElementById('counter').textContent=acc.toFixed(6);
+      document.getElementById('barFill').style.width=(total?acc/total*100:0)+'%';
+      document.getElementById('mineInfo').textContent=
+        'মোট পাবেন '+total.toFixed(6)+' SLJ • বাকি '+fmtTime(Math.ceil(rem));
+      if(rem<=0){clearInterval(tickTimer); load();}
+    },1000);
+  }
+}
+async function load(){
+  try{ S=await api('/api/state'); render(); }
+  catch(e){ toast('⚠️ '+e.message+' (টেলিগ্রাম বট থেকে খুলুন)'); }
+}
+
+/* Monetag SDK head-এ লোড হয়; তৈরি না হলে একটু অপেক্ষা */
+function waitMonetag(){
+  return new Promise((res,rej)=>{
+    let n=0;
+    const t=setInterval(()=>{
+      if(typeof window.show_12521693==='function'){clearInterval(t);res();}
+      else if(++n>50){clearInterval(t);
+        rej(new Error('অ্যাড লোড হয়নি, ইন্টারনেট দেখে আবার চেষ্টা করুন।'));}
+    },200);
+  });
+}
+/* In-App Interstitial চালু (একবারই; পয়েন্ট নেই, বাড়তি ইনকাম) */
+let inAppStarted=false;
+async function startInApp(){
+  if(inAppStarted) return; inAppStarted=true;
+  try{
+    await waitMonetag();
+    await window.show_12521693({
+      type:'inApp',
+      inAppSettings:{frequency:2,capping:0.1,interval:30,timeout:5,everyPage:false}
+    });
+  }catch(e){ /* অ্যাড না এলে অ্যাপ স্বাভাবিক চলবে */ }
+  // পরের rewarded অ্যাড দ্রুত আসার জন্য preload
+  try{ window.show_12521693({type:'preload'}).catch(()=>{}); }catch(e){}
+}
+/* Rewarded Interstitial: ইউজার নিজে বাটন চাপলেই, শেষে পয়েন্ট */
+async function watchAd(){
+  const btn=document.getElementById('adBtn'); btn.disabled=true;
+  try{
+    await waitMonetag();
+    await window.show_12521693();   // rewarded ad শেষ হলে resolve
+    S=await api('/api/ad-reward','POST'); render();
+    toast('🎉 +'+S.points_per_ad+' পয়েন্ট পেয়েছেন!');
+    try{ window.show_12521693({type:'preload'}).catch(()=>{}); }catch(e){}
+  }catch(e){ toast('⚠️ '+(e&&e.message?e.message:'অ্যাড দেখা শেষ হয়নি, আবার চেষ্টা করুন।')); }
+  btn.disabled=false;
+}
+async function activate(){
+  try{ S=await api('/api/activate','POST'); render(); toast('⛏️ মাইনিং চালু হয়েছে!'); }
+  catch(e){ toast('⚠️ '+e.message); }
+}
+async function claim(){
+  try{ S=await api('/api/claim','POST'); render();
+       toast('💰 ক্লেইম হয়েছে! আবার মাইনিং চালু করুন।'); }
+  catch(e){ toast('⚠️ '+e.message); }
+}
+load();
+startInApp();
+</script>
+</body>
+</html>
